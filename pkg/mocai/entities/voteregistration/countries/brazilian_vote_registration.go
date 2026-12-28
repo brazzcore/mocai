@@ -79,16 +79,9 @@ func normalizeVoteCheckDigit(remainder, stateCodeInt int) int {
 
 // NewBrazilianVoteRegistrationCustom generates a Brazilian vote registration with custom language, formatting, and random source.
 func NewBrazilianVoteRegistrationCustom(lang string, isFormatted bool, rnd translations.RandSource) (*BrazilianVoteRegistration, error) {
-	if lang == "" {
-		lang = "en_us"
-	}
-
-	supported := false
-	if translations.Get(lang, "invalid_vote_registration") != "invalid_vote_registration" {
-		supported = true
-	}
-	if !supported {
-		lang = "en_us"
+	lang, err := translations.ValidateMockLanguage(lang)
+	if err != nil {
+		return nil, err
 	}
 
 	if rnd == nil {

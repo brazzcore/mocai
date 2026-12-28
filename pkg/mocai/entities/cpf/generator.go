@@ -18,6 +18,10 @@ type CPF struct {
 
 // NewCPF generates a mock CPF using a custom language and random source.
 func NewCPF(lang string, isFormatted bool, rnd translations.RandSource) (*CPF, error) {
+	lang, err := translations.ValidateMockLanguage(lang)
+	if err != nil {
+		return nil, err
+	}
 	if rnd == nil {
 		rnd = translations.DefaultRandSource()
 	}

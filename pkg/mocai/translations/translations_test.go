@@ -1,6 +1,7 @@
 package translations
 
 import (
+	"errors"
 	"testing"
 )
 
@@ -207,6 +208,59 @@ func TestRegisterPtbrConstantsExist(t *testing.T) {
 		val := Get("ptbr", key)
 		if val == key {
 			t.Errorf("expected translated value for ptbr/%s, got key back", key)
+		}
+	}
+}
+
+func TestNormalizeLanguage(t *testing.T) {
+	if got := NormalizeLanguage(""); got != DefaultLanguage {
+		t.Errorf("expected %q for empty language, got %q", DefaultLanguage, got)
+	}
+	if got := NormalizeLanguage("en_us"); got != "en_us" {
+		t.Errorf("expected 'en_us', got %q", got)
+	}
+}
+
+func TestValidateMockLanguage(t *testing.T) {
+	lang, err := ValidateMockLanguage("")
+	if err != nil {
+		t.Fatalf("unexpected error for empty language: %v", err)
+	}
+	if lang != DefaultLanguage {
+		t.Errorf("expected %q, got %q", DefaultLanguage, lang)
+	}
+
+	lang, err = ValidateMockLanguage("ptbr")
+	if err != nil {
+		t.Fatalf("unexpected error for ptbr: %v", err)
+	}
+	if lang != "ptbr" {
+		t.Errorf("expected 'ptbr', got %q", lang)
+	}
+
+	for _, invalid := range []string{"xyz", "en_us"} {
+		_, err = ValidateMockLanguage(invalid)
+		if !errors.Is(err, ErrUnsupportedLanguage) {
+			t.Errorf("expected ErrUnsupportedLanguage for %q, got %v", invalid, err)
+		}
+	}
+}
+
+func TestRegisteredKeysParity(t *testing.T) {
+	ptKeys := RegisteredKeys("ptbr")
+	enKeys := RegisteredKeys("en_us")
+
+	ptSet := make(map[string]bool, len(ptKeys))
+	for _, k := range ptKeys {
+		ptSet[k] = true
+		if Get("en_us", k) == k {
+			t.Errorf("key %q exists in ptbr but is missing in en_us", k)
+		}
+	}
+
+	for _, k := range enKeys {
+		if !ptSet[k] && k != "test_fallback_key" {
+			t.Errorf("key %q exists in en_us but is missing in ptbr", k)
 		}
 	}
 }

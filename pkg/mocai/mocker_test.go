@@ -1,6 +1,7 @@
 package mocai
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/brazzcore/mocai/pkg/mocai/translations"
@@ -140,6 +141,65 @@ func TestNewPhone(t *testing.T) {
 
 	if ph.AreaCode == "" || ph.Number == "" {
 		t.Errorf("phone has empty fields: %+v", ph)
+	}
+}
+
+func TestMockerUnsupportedLanguageUniform(t *testing.T) {
+	for _, lang := range []string{"xyz", "en_us"} {
+		m := NewMocker(WithLanguage(lang))
+
+		checks := []struct {
+			name string
+			err  error
+		}{
+			{"NewPerson", func() error { _, err := m.NewPerson(); return err }()},
+			{"NewGender", func() error { _, err := m.NewGender(); return err }()},
+			{"NewCompany", func() error { _, err := m.NewCompany(); return err }()},
+			{"NewVoteRegistration", func() error { _, err := m.NewVoteRegistration(); return err }()},
+			{"NewNationalID", func() error { _, err := m.NewNationalID(); return err }()},
+			{"NewAddress", func() error { _, err := m.NewAddress(); return err }()},
+			{"NewCPF", func() error { _, err := m.NewCPF(); return err }()},
+			{"NewCertificate", func() error { _, err := m.NewCertificate(); return err }()},
+			{"NewPhone", func() error { _, err := m.NewPhone(); return err }()},
+		}
+
+		for _, c := range checks {
+			if !errors.Is(c.err, translations.ErrUnsupportedLanguage) {
+				t.Errorf("%s(%q): expected ErrUnsupportedLanguage, got %v", c.name, lang, c.err)
+			}
+		}
+	}
+}
+
+func TestMockerEmptyLanguageDefaultsToPtbr(t *testing.T) {
+	m := NewMocker(WithLanguage(""))
+
+	if _, err := m.NewPerson(); err != nil {
+		t.Errorf("NewPerson: unexpected error: %v", err)
+	}
+	if _, err := m.NewGender(); err != nil {
+		t.Errorf("NewGender: unexpected error: %v", err)
+	}
+	if _, err := m.NewCompany(); err != nil {
+		t.Errorf("NewCompany: unexpected error: %v", err)
+	}
+	if _, err := m.NewVoteRegistration(); err != nil {
+		t.Errorf("NewVoteRegistration: unexpected error: %v", err)
+	}
+	if _, err := m.NewNationalID(); err != nil {
+		t.Errorf("NewNationalID: unexpected error: %v", err)
+	}
+	if _, err := m.NewAddress(); err != nil {
+		t.Errorf("NewAddress: unexpected error: %v", err)
+	}
+	if _, err := m.NewCPF(); err != nil {
+		t.Errorf("NewCPF: unexpected error: %v", err)
+	}
+	if _, err := m.NewCertificate(); err != nil {
+		t.Errorf("NewCertificate: unexpected error: %v", err)
+	}
+	if _, err := m.NewPhone(); err != nil {
+		t.Errorf("NewPhone: unexpected error: %v", err)
 	}
 }
 

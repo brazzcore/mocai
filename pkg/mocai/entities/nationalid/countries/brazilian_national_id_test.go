@@ -4,6 +4,8 @@ import (
 	"errors"
 	"regexp"
 	"testing"
+
+	"github.com/brazzcore/mocai/pkg/mocai/translations"
 )
 
 func TestGenerateRG(t *testing.T) {
@@ -83,6 +85,23 @@ func TestGenerateMultipleRGs(t *testing.T) {
 
 		if rg.Number == "" {
 			t.Errorf("RG number is empty on iteration %d", i)
+		}
+	}
+}
+
+func TestRGLanguageValidation(t *testing.T) {
+	rg, err := NewRGCustom("", false, nil)
+	if err != nil {
+		t.Fatalf("expected empty language to default to ptbr, got error: %v", err)
+	}
+	if rg.State != "SP" {
+		t.Errorf("expected State 'SP', got %q", rg.State)
+	}
+
+	for _, lang := range []string{"xyz", "en_us"} {
+		_, err := NewRGCustom(lang, false, nil)
+		if !errors.Is(err, translations.ErrUnsupportedLanguage) {
+			t.Errorf("expected ErrUnsupportedLanguage for %q, got %v", lang, err)
 		}
 	}
 }

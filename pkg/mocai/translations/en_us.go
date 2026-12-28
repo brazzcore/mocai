@@ -2,6 +2,8 @@ package translations
 
 func init() {
 	Register("en_us", map[string]string{
+		"brazilian_rg_state":                   "SP",
+		"brazilian_rg_issuing_body":            "SSP - Public Security Secretariat",
 		"invalid_certificate":                  "invalid certificate",
 		"invalid_vital_records_office_number":  "invalid vital records office number",
 		"invalid_archive_number":               "invalid archive number",
@@ -25,5 +27,6 @@ func init() {
 		"invalid_vote_registration":            "invalid vote registration",
 		"invalid_check_digit_1":                "invalid check digit 1",
 		"invalid_check_digit_2":                "invalid check digit 2",
+		"unsupported_language":                 "unsupported language",
 	})
 }

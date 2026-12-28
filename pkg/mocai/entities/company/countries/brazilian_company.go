@@ -23,8 +23,12 @@ type BrazilianCompany struct {
 
 // GenerateBrazilianCompany generates a mock Brazilian company using customizable lists, language, and random source.
 func GenerateBrazilianCompany(lang string, formatted bool, rnd translations.RandSource) (BrazilianCompany, error) {
+	lang = translations.NormalizeLanguage(lang)
 	companyNames := translations.GetList(lang, "company_name")
 	if len(companyNames) == 0 {
+		if !translations.IsMockLanguageSupported(lang) {
+			return BrazilianCompany{}, fmt.Errorf("%w (%w): %s", ErrNoCompanyNames, translations.ErrUnsupportedLanguage, translations.Get(lang, "unsupported_language"))
+		}
 		return BrazilianCompany{}, fmt.Errorf("%w: %s", ErrNoCompanyNames, translations.Get(lang, "no_company_names_available"))
 	}
 

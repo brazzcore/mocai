@@ -1,10 +1,18 @@
 package translations
 
 import (
+	"errors"
+	"fmt"
 	"sync"
 
 	address_ptbr "github.com/brazzcore/mocai/pkg/mocai/entities/address/mocks/ptbr"
 )
+
+// DefaultLanguage is the default mock generation language.
+const DefaultLanguage = "ptbr"
+
+// ErrUnsupportedLanguage is returned when a requested language has no mock data support.
+var ErrUnsupportedLanguage = errors.New("translations: unsupported language")
 
 // GetUFMap returns the mapping of states for the specified language, if available.
 func GetUFMap(lang string) map[string]string {
@@ -23,10 +31,63 @@ func GetUFMap(lang string) map[string]string {
 // registrySingle stores single string translations by language and keyword.
 // Both are protected by mu for concurrent access safety.
 var (
-	registryList   = make(map[string]map[string][]string)
-	registrySingle = make(map[string]map[string]string)
-	mu             sync.RWMutex
+	registryList       = make(map[string]map[string][]string)
+	registrySingle     = make(map[string]map[string]string)
+	supportedMockLangs = make(map[string]bool)
+	mu                 sync.RWMutex
 )
+
+// RegisterMockLanguage marks a language as supported for mock data generation.
+func RegisterMockLanguage(lang string) {
+	if lang == "" {
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	supportedMockLangs[lang] = true
+}
+
+// IsMockLanguageSupported reports whether mock data generation is supported for lang.
+func IsMockLanguageSupported(lang string) bool {
+	if lang == "" {
+		return false
+	}
+	mu.RLock()
+	defer mu.RUnlock()
+	return supportedMockLangs[lang]
+}
+
+// NormalizeLanguage returns DefaultLanguage when lang is empty, or lang as-is otherwise.
+func NormalizeLanguage(lang string) string {
+	if lang == "" {
+		return DefaultLanguage
+	}
+	return lang
+}
+
+// ValidateMockLanguage normalizes empty lang to DefaultLanguage and checks mock support.
+func ValidateMockLanguage(lang string) (string, error) {
+	normalized := NormalizeLanguage(lang)
+	if !IsMockLanguageSupported(normalized) {
+		return "", fmt.Errorf("%w: %s (%s)", ErrUnsupportedLanguage, Get(normalized, "unsupported_language"), normalized)
+	}
+	return normalized, nil
+}
+
+// RegisteredKeys returns all single-string translation keys registered for lang.
+func RegisteredKeys(lang string) []string {
+	if lang == "" {
+		return nil
+	}
+	mu.RLock()
+	defer mu.RUnlock()
+	msgs := registrySingle[lang]
+	keys := make([]string, 0, len(msgs))
+	for k := range msgs {
+		keys = append(keys, k)
+	}
+	return keys
+}
 
 // RegisterList records lists of translations.
 func RegisterList(lang string, messages map[string][]string) {

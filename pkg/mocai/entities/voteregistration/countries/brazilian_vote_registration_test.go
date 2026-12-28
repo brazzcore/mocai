@@ -3,6 +3,8 @@ package countries
 import (
 	"errors"
 	"testing"
+
+	"github.com/brazzcore/mocai/pkg/mocai/translations"
 )
 
 func TestGenerateVoteRegistration(t *testing.T) {
@@ -162,5 +164,22 @@ func TestVoteRegistrationSPMGCheckDigits(t *testing.T) {
 	}
 	if dv2SP0 != "1" {
 		t.Errorf("expected DV2 '1' for SP when remainder is 0, got %q", dv2SP0)
+	}
+}
+
+func TestVoteRegistrationLanguageValidation(t *testing.T) {
+	vr, err := NewBrazilianVoteRegistrationCustom("", false, nil)
+	if err != nil {
+		t.Fatalf("expected empty language to default to ptbr, got error: %v", err)
+	}
+	if len(vr.Number) != 12 {
+		t.Errorf("expected 12 digits, got %q", vr.Number)
+	}
+
+	for _, lang := range []string{"xyz", "en_us"} {
+		_, err := NewBrazilianVoteRegistrationCustom(lang, false, nil)
+		if !errors.Is(err, translations.ErrUnsupportedLanguage) {
+			t.Errorf("expected ErrUnsupportedLanguage for %q, got %v", lang, err)
+		}
 	}
 }

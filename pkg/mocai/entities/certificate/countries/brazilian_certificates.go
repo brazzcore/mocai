@@ -66,7 +66,11 @@ type BrazilianCertificates struct {
 
 // NewBrazilCertificatesCustom generates all Brazilian certificates using a custom language, formatting, and random source.
 func NewBrazilCertificatesCustom(lang string, isFormatted bool, rnd translations.RandSource) (*BrazilianCertificates, error) {
-	cert, err := generateBrazilianCertificates(lang, isFormatted, rnd)
+	validatedLang, err := translations.ValidateMockLanguage(lang)
+	if err != nil {
+		return nil, err
+	}
+	cert, err := generateBrazilianCertificates(validatedLang, isFormatted, rnd)
 	if err != nil {
 		return nil, err
 	}
@@ -100,8 +104,9 @@ func generateBrazilianCertificates(lang string, formatted bool, rnd translations
 }
 
 func generateCertificateBase(lang string, formatted bool, rnd translations.RandSource, certificateType int) (*BaseCertificate, error) {
-	if lang == "" {
-		lang = "ptbr"
+	lang, err := translations.ValidateMockLanguage(lang)
+	if err != nil {
+		return nil, err
 	}
 
 	if rnd == nil {
