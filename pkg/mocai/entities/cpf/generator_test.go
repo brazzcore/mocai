@@ -78,6 +78,21 @@ func TestCPFErrorIsSentinel(t *testing.T) {
 	}
 }
 
+func TestCPFAllSameDigitsPrevented(t *testing.T) {
+	for _, digit := range []int{0, 1, 5, 9} {
+		for _, formatted := range []bool{false, true} {
+			rnd := &fixedRand{sequence: []int{digit}, idx: 0}
+			cpfVal, err := NewCPF("ptbr", formatted, rnd)
+			if err != nil {
+				t.Fatalf("unexpected error for digit %d (formatted=%v): %v", digit, formatted, err)
+			}
+			if !ValidateCPF(cpfVal.Number) {
+				t.Errorf("generated CPF for repeated digit %d (formatted=%v) is invalid: %s", digit, formatted, cpfVal.Number)
+			}
+		}
+	}
+}
+
 // fixedRand is a test helper that returns values from a sequence.
 type fixedRand struct {
 	sequence []int

@@ -28,23 +28,19 @@ func NewBrazilianVoteRegistration(isFormatted bool) (*BrazilianVoteRegistration,
 }
 
 // calculateCheckDigit1 calculates the first check digit.
-// It depends on the sequence number.
-func calculateCheckDigit1(sequenceNumber string) (string, error) {
+// It depends on the sequence number and applies the SP (01) / MG (02) rule.
+func calculateCheckDigit1(sequenceNumber string, stateCodeInt int) (string, error) {
 	sum := 0
 	weights := []int{2, 3, 4, 5, 6, 7, 8, 9}
 	for i := 0; i < len(sequenceNumber); i++ {
 		digit, err := strconv.Atoi(string(sequenceNumber[i]))
 		if err != nil {
-			return "", fmt.Errorf("%w: %s", ErrInvalidCheckDigit1, translations.Get("en_us", "invalid_check_digit_1"))
+			return "", ErrInvalidCheckDigit1
 		}
 		sum += digit * weights[i]
 	}
 
-	checkDigit1 := sum % 11
-	if checkDigit1 == 10 {
-		checkDigit1 = 0
-	}
-
+	checkDigit1 := normalizeVoteCheckDigit(sum%11, stateCodeInt)
 	return strconv.Itoa(checkDigit1), nil
 }
 
@@ -56,27 +52,29 @@ func calculateCheckDigit2(stateCode, checkDigit1 string, stateCodeInt int) (stri
 	for i := 0; i < len(stateCode); i++ {
 		digit, err := strconv.Atoi(string(stateCode[i]))
 		if err != nil {
-			return "", fmt.Errorf("%w: %s", ErrInvalidCheckDigit2, translations.Get("en_us", "invalid_check_digit_2"))
+			return "", ErrInvalidCheckDigit2
 		}
 		sum += digit * weights[i]
 	}
 	checkDigit1Int, err := strconv.Atoi(checkDigit1)
 	if err != nil {
-		return "", fmt.Errorf("%w: %s", ErrInvalidCheckDigit2, translations.Get("en_us", "invalid_check_digit_2"))
+		return "", ErrInvalidCheckDigit2
 	}
 	sum += checkDigit1Int * 9
 
-	checkDigit2 := sum % 11
-	if checkDigit2 == 10 {
-		checkDigit2 = 0
-	}
-
-	// special case for states 01 SP and 02 MG
-	if (stateCodeInt == 1 || stateCodeInt == 2) && checkDigit2 == 0 {
-		checkDigit2 = 1
-	}
-
+	checkDigit2 := normalizeVoteCheckDigit(sum%11, stateCodeInt)
 	return strconv.Itoa(checkDigit2), nil
+}
+
+func normalizeVoteCheckDigit(remainder, stateCodeInt int) int {
+	if remainder == 10 {
+		return 0
+	}
+	// Special case for states 01 (SP) and 02 (MG): remainder 0 becomes 1.
+	if (stateCodeInt == 1 || stateCodeInt == 2) && remainder == 0 {
+		return 1
+	}
+	return remainder
 }
 
 // NewBrazilianVoteRegistrationCustom generates a Brazilian vote registration with custom language, formatting, and random source.
@@ -97,9 +95,9 @@ func NewBrazilianVoteRegistrationCustom(lang string, isFormatted bool, rnd trans
 		rnd = translations.DefaultRandSource()
 	}
 
-	// generate a random 3-digit section and zone
-	section := fmt.Sprintf("%03d", rnd.Intn(1000))
-	zone := fmt.Sprintf("%03d", rnd.Intn(1000))
+	// generate a random 3-digit section and zone (001-999)
+	section := fmt.Sprintf("%03d", rnd.Intn(999)+1)
+	zone := fmt.Sprintf("%03d", rnd.Intn(999)+1)
 
 	// generate an 8-digit sequence number
 	sequenceNumber := rnd.Intn(99999999) + 1
@@ -110,7 +108,7 @@ func NewBrazilianVoteRegistrationCustom(lang string, isFormatted bool, rnd trans
 	stateCodeStr := fmt.Sprintf("%02d", stateCode)
 
 	// calculate the first check digit
-	checkDigit1, err := calculateCheckDigit1(sequenceNumberStr)
+	checkDigit1, err := calculateCheckDigit1(sequenceNumberStr, stateCode)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %s", ErrInvalidCheckDigit1, translations.Get(lang, "invalid_check_digit_1"))
 	}
