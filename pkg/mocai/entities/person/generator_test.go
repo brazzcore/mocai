@@ -3,6 +3,8 @@ package person
 import (
 	"errors"
 	"testing"
+
+	"github.com/brazzcore/mocai/pkg/mocai/translations"
 )
 
 func TestGeneratePerson(t *testing.T) {
@@ -68,5 +70,23 @@ func TestGenerateMultiplePersons(t *testing.T) {
 		if p.FirstNameMale == "" || p.LastName == "" {
 			t.Errorf("person has empty fields on iteration %d: %+v", i, p)
 		}
+	}
+}
+
+func TestGeneratePersonUnsupportedLangEvenWithRegisteredLists(t *testing.T) {
+	const partialLang = "test_partial_person_lang"
+	translations.RegisterList(partialLang, map[string][]string{
+		"person_first_name_male":   {"John"},
+		"person_first_name_female": {"Jane"},
+		"person_last_name":         {"Doe"},
+		"gender":                   {"male"},
+	})
+
+	_, err := NewPerson(partialLang, false, nil)
+	if !errors.Is(err, ErrNoFirstNames) {
+		t.Errorf("expected ErrNoFirstNames, got: %v", err)
+	}
+	if !errors.Is(err, translations.ErrUnsupportedLanguage) {
+		t.Errorf("expected ErrUnsupportedLanguage, got: %v", err)
 	}
 }
