@@ -35,8 +35,12 @@ func NewGender(lang string, rnd translations.RandSource) (*Gender, error) {
 }
 
 func generateRandomGender(lang string, rnd translations.RandSource) (*Gender, error) {
+	lang = translations.NormalizeLanguage(lang)
 	genders := translations.GetList(lang, "gender")
 	if len(genders) == 0 {
+		if !translations.IsMockLanguageSupported(lang) {
+			return nil, fmt.Errorf("%w (%w): %s", ErrNoGenderData, translations.ErrUnsupportedLanguage, translations.Get(lang, "unsupported_language"))
+		}
 		return nil, fmt.Errorf("%w: %s", ErrNoGenderData, translations.Get(lang, "no_data_available_for_genders"))
 	}
 	if rnd == nil {

@@ -1,7 +1,10 @@
 package countries
 
 import (
+	"errors"
 	"testing"
+
+	"github.com/brazzcore/mocai/pkg/mocai/translations"
 )
 
 func TestGenerateBrazilianCertificates(t *testing.T) {
@@ -75,6 +78,23 @@ func TestGenerateMultipleCertificates(t *testing.T) {
 
 		if certs.BirthCertificate.Number == "" {
 			t.Errorf("birth certificate number is empty on iteration %d", i)
+		}
+	}
+}
+
+func TestCertificateLanguageValidation(t *testing.T) {
+	certs, err := NewBrazilCertificatesCustom("", false, nil)
+	if err != nil {
+		t.Fatalf("expected empty language to default to ptbr, got error: %v", err)
+	}
+	if certs.BirthCertificate == nil {
+		t.Error("expected non-nil BirthCertificate")
+	}
+
+	for _, lang := range []string{"xyz", "en_us"} {
+		_, err := NewBrazilCertificatesCustom(lang, false, nil)
+		if !errors.Is(err, translations.ErrUnsupportedLanguage) {
+			t.Errorf("expected ErrUnsupportedLanguage for %q, got %v", lang, err)
 		}
 	}
 }

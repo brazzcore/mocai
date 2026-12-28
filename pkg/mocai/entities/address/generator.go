@@ -33,9 +33,9 @@ func NewAddress(lang string, rnd translations.RandSource) (*Address, error) {
 }
 
 func generateAddress(lang string, rnd translations.RandSource) (*Address, error) {
-	supportedLang := lang
-	if translations.GetUFMap(lang) == nil {
-		supportedLang = "ptbr"
+	supportedLang, err := translations.ValidateMockLanguage(lang)
+	if err != nil {
+		return nil, err
 	}
 	if rnd == nil {
 		rnd = translations.DefaultRandSource()

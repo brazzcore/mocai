@@ -1,7 +1,10 @@
 package address
 
 import (
+	"errors"
 	"testing"
+
+	"github.com/brazzcore/mocai/pkg/mocai/translations"
 )
 
 func TestGenerateAddress(t *testing.T) {
@@ -35,14 +38,23 @@ func TestGenerateAddress(t *testing.T) {
 	}
 }
 
-func TestGenerateAddressFallbackLanguage(t *testing.T) {
-	addr, err := NewAddress("xyz", nil)
+func TestGenerateAddressEmptyLanguageDefaultsToPtbr(t *testing.T) {
+	addr, err := NewAddress("", nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
 	if addr.Street == "" || addr.City == "" {
-		t.Errorf("address has empty fields with fallback: %+v", addr)
+		t.Errorf("address has empty fields with default language: %+v", addr)
+	}
+}
+
+func TestGenerateAddressUnsupportedLanguage(t *testing.T) {
+	for _, lang := range []string{"xyz", "en_us"} {
+		_, err := NewAddress(lang, nil)
+		if !errors.Is(err, translations.ErrUnsupportedLanguage) {
+			t.Errorf("expected ErrUnsupportedLanguage for %q, got %v", lang, err)
+		}
 	}
 }
 

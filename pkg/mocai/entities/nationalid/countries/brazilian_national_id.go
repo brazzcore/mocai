@@ -21,10 +21,11 @@ type RG struct {
 // NewRGCustom generates a random RG (Brazilian Identity Card) using an injected random source and language.
 // Returns an error if generation fails, instead of silently returning an empty RG.
 func NewRGCustom(lang string, isFormatted bool, rnd translations.RandSource) (RG, error) {
-	if lang == "" {
-		lang = "ptbr"
+	validatedLang, err := translations.ValidateMockLanguage(lang)
+	if err != nil {
+		return RG{}, err
 	}
-	rg, err := generateBrazilianNationalIDCustom(lang, isFormatted, rnd)
+	rg, err := generateBrazilianNationalIDCustom(validatedLang, isFormatted, rnd)
 	if err != nil {
 		return RG{}, err
 	}

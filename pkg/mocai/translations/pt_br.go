@@ -9,6 +9,8 @@ import (
 )
 
 func init() {
+	RegisterMockLanguage("ptbr")
+
 	// register person names lists for person_first_name_male, person_first_name_female, person_last_name
 	RegisterList("ptbr", map[string][]string{
 		"person_first_name_male":   person_mocks.FirstNamesMale,
@@ -70,5 +72,6 @@ func init() {
 		"no_data_available_for_last_names":     "não há dados disponíveis para último nome",
 		"error_generating_phone":               "erro ao gerar número de telefone",
 		"no_data_available_for_area_codes":     "não há código de área disponível",
+		"unsupported_language":                 "idioma não suportado",
 	})
 }

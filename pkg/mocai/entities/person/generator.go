@@ -32,6 +32,11 @@ func NewPerson(lang string, isFormatted bool, rnd translations.RandSource) (*Per
 }
 
 func generatePerson(lang string, isFormatted bool, rnd translations.RandSource) (*Person, error) {
+	lang = translations.NormalizeLanguage(lang)
+	if !translations.IsMockLanguageSupported(lang) {
+		return nil, fmt.Errorf("%w (%w): %s", ErrNoFirstNames, translations.ErrUnsupportedLanguage, translations.Get(lang, "unsupported_language"))
+	}
+
 	firstNamesMale := translations.GetList(lang, "person_first_name_male")
 	firstNamesFemale := translations.GetList(lang, "person_first_name_female")
 	lastNames := translations.GetList(lang, "person_last_name")

@@ -25,8 +25,12 @@ func NewPhone(lang string, rnd translations.RandSource) (*Phone, error) {
 }
 
 func generatePhone(lang string, rnd translations.RandSource) (*Phone, error) {
+	lang = translations.NormalizeLanguage(lang)
 	areaCodes := translations.GetList(lang, "phone_area_code")
 	if len(areaCodes) == 0 {
+		if !translations.IsMockLanguageSupported(lang) {
+			return nil, fmt.Errorf("%w (%w): %s", ErrNoAreaCodes, translations.ErrUnsupportedLanguage, translations.Get(lang, "unsupported_language"))
+		}
 		return nil, fmt.Errorf("%w: %s", ErrNoAreaCodes, translations.Get(lang, "no_data_available_for_area_codes"))
 	}
 	if rnd == nil {

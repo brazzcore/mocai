@@ -3,6 +3,8 @@ package cpf
 import (
 	"errors"
 	"testing"
+
+	"github.com/brazzcore/mocai/pkg/mocai/translations"
 )
 
 func TestGenerateCPF(t *testing.T) {
@@ -89,6 +91,23 @@ func TestCPFAllSameDigitsPrevented(t *testing.T) {
 			if !ValidateCPF(cpfVal.Number) {
 				t.Errorf("generated CPF for repeated digit %d (formatted=%v) is invalid: %s", digit, formatted, cpfVal.Number)
 			}
+		}
+	}
+}
+
+func TestCPFLanguageValidation(t *testing.T) {
+	cpfVal, err := NewCPF("", false, nil)
+	if err != nil {
+		t.Fatalf("expected empty language to default to ptbr, got error: %v", err)
+	}
+	if !ValidateCPF(cpfVal.Number) {
+		t.Errorf("expected valid CPF, got %q", cpfVal.Number)
+	}
+
+	for _, lang := range []string{"xyz", "en_us"} {
+		_, err := NewCPF(lang, false, nil)
+		if !errors.Is(err, translations.ErrUnsupportedLanguage) {
+			t.Errorf("expected ErrUnsupportedLanguage for %q, got %v", lang, err)
 		}
 	}
 }
