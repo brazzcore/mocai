@@ -83,5 +83,5 @@ func formatRG(rgNumber string) string {
 		return rgNumber
 	}
 
-	return fmt.Sprintf("%s.%s.%s-%s", rgNumber[0:3], rgNumber[3:6], rgNumber[6:8], rgNumber[8:])
+	return fmt.Sprintf("%s.%s.%s-%s", rgNumber[0:2], rgNumber[2:5], rgNumber[5:8], rgNumber[8:])
 }

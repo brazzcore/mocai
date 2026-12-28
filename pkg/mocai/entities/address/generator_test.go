@@ -58,3 +58,19 @@ func TestGenerateMultipleAddresses(t *testing.T) {
 		}
 	}
 }
+
+type fixedZeroRand struct{}
+
+func (fixedZeroRand) Intn(int) int {
+	return 0
+}
+
+func TestGenerateAddressPositiveNumberWithZeroRand(t *testing.T) {
+	addr, err := NewAddress("ptbr", fixedZeroRand{})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if addr.Number != 1 {
+		t.Errorf("expected Number 1 when rand returns 0, got %d", addr.Number)
+	}
+}

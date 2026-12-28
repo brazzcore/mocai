@@ -91,7 +91,7 @@ func generateAddress(lang string, rnd translations.RandSource) (*Address, error)
 
 	return &Address{
 		Street: street,
-		Number: rnd.Intn(9999),
+		Number: rnd.Intn(9999) + 1,
 		City:   city,
 		State:  state,
 		UF:     uf,

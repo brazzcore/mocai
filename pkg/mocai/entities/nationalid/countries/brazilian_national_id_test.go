@@ -2,6 +2,7 @@ package countries
 
 import (
 	"errors"
+	"regexp"
 	"testing"
 )
 
@@ -28,6 +29,18 @@ func TestGenerateRGFormatted(t *testing.T) {
 
 	if len(rg.Number) != 12 {
 		t.Errorf("expected 12 char formatted RG, got %d: %s", len(rg.Number), rg.Number)
+	}
+
+	rgPattern := regexp.MustCompile(`^\d{2}\.\d{3}\.\d{3}-[\dX]$`)
+	if !rgPattern.MatchString(rg.Number) {
+		t.Errorf("expected RG format XX.XXX.XXX-X, got %s", rg.Number)
+	}
+}
+
+func TestFormatRGPattern(t *testing.T) {
+	got := formatRG("037380618")
+	if got != "03.738.061-8" {
+		t.Errorf("expected '03.738.061-8', got %q", got)
 	}
 }
 

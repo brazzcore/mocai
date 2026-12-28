@@ -28,6 +28,18 @@ func NewCPF(lang string, isFormatted bool, rnd translations.RandSource) (*CPF, e
 		digits[i] = rnd.Intn(10)
 	}
 
+	// avoid generating all-equal digits (invalid CPF) even with deterministic sources
+	allSame := true
+	for i := 1; i < len(digits); i++ {
+		if digits[i] != digits[0] {
+			allSame = false
+			break
+		}
+	}
+	if allSame {
+		digits[len(digits)-1] = (digits[len(digits)-1] + 1) % 10
+	}
+
 	// calculate the first check digit
 	digits = append(digits, CalculateCheckDigit(digits, 10))
 
