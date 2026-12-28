@@ -112,6 +112,33 @@ func TestCPFLanguageValidation(t *testing.T) {
 	}
 }
 
+func TestValidateCPF(t *testing.T) {
+	tests := []struct {
+		name string
+		cpf  string
+		want bool
+	}{
+		{"valid unformatted", "52998224725", true},
+		{"valid formatted", "529.982.247-25", true},
+		{"all zeros", "00000000000", false},
+		{"all ones formatted", "111.111.111-11", false},
+		{"too short", "5299822472", false},
+		{"too long", "529982247250", false},
+		{"non-numeric", "5299822472a", false},
+		{"wrong first check digit", "52998224735", false},
+		{"wrong second check digit", "52998224726", false},
+		{"empty", "", false},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ValidateCPF(tc.cpf); got != tc.want {
+				t.Errorf("ValidateCPF(%q) = %v, want %v", tc.cpf, got, tc.want)
+			}
+		})
+	}
+}
+
 // fixedRand is a test helper that returns values from a sequence.
 type fixedRand struct {
 	sequence []int

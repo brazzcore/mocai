@@ -67,6 +67,33 @@ func TestCNPJDeterministic(t *testing.T) {
 	}
 }
 
+func TestValidateCNPJ(t *testing.T) {
+	tests := []struct {
+		name string
+		cnpj string
+		want bool
+	}{
+		{"valid unformatted", "11222333000181", true},
+		{"valid formatted", "11.222.333/0001-81", true},
+		{"all zeros", "00000000000000", false},
+		{"all ones formatted", "11.111.111/1111-11", false},
+		{"too short", "1122233300018", false},
+		{"too long", "112223330001810", false},
+		{"non-numeric", "1122233300018a", false},
+		{"wrong first check digit", "11222333000191", false},
+		{"wrong second check digit", "11222333000182", false},
+		{"empty", "", false},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ValidateCNPJ(tc.cnpj); got != tc.want {
+				t.Errorf("ValidateCNPJ(%q) = %v, want %v", tc.cnpj, got, tc.want)
+			}
+		})
+	}
+}
+
 // fixedRand is a test helper that returns values from a sequence.
 type fixedRand struct {
 	sequence []int

@@ -23,13 +23,12 @@ jobs:
         run: go mod download
 
       - name: Run tests
-        run: go test -v ./...
+        run: go test -race -cover ./...
 
       - name: Run vet
         run: go vet ./...
 
       - name: Run lint
-        uses: golangci/golangci-lint-action@v3
+        uses: golangci/golangci-lint-action@v6
         with:
-          version: latest
-          args: --out-format=colored-line-number
+          version: v1.64.8
