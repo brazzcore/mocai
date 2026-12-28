@@ -2,6 +2,8 @@ package translations
 
 import (
 	"errors"
+	"math/rand/v2"
+	"sync"
 	"testing"
 )
 
@@ -263,6 +265,48 @@ func TestRegisteredKeysParity(t *testing.T) {
 			t.Errorf("key %q exists in en_us but is missing in ptbr", k)
 		}
 	}
+}
+
+type randV2Adapter struct {
+	r *rand.Rand
+}
+
+func (a *randV2Adapter) Intn(n int) int {
+	return a.r.IntN(n)
+}
+
+func TestNewSafeRandSourceDeterministic(t *testing.T) {
+	rnd1 := NewSafeRandSource(&randV2Adapter{r: rand.New(rand.NewPCG(7, 11))})
+	rnd2 := NewSafeRandSource(&randV2Adapter{r: rand.New(rand.NewPCG(7, 11))})
+
+	for i := 0; i < 20; i++ {
+		v1 := rnd1.Intn(1000)
+		v2 := rnd2.Intn(1000)
+		if v1 != v2 {
+			t.Fatalf("iteration %d: expected equal values, got %d and %d", i, v1, v2)
+		}
+		if v1 < 0 || v1 >= 1000 {
+			t.Fatalf("value out of range [0, 1000): %d", v1)
+		}
+	}
+}
+
+func TestNewSafeRandSourceConcurrency(t *testing.T) {
+	safeRnd := NewSafeRandSource(&randV2Adapter{r: rand.New(rand.NewPCG(1, 2))})
+	var wg sync.WaitGroup
+	for i := 0; i < 20; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 500; j++ {
+				val := safeRnd.Intn(100)
+				if val < 0 || val >= 100 {
+					t.Errorf("value out of range [0, 100): %d", val)
+				}
+			}
+		}()
+	}
+	wg.Wait()
 }
 
 // fixedRand is a test helper that always returns the same value.
